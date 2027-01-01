@@ -36,12 +36,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int GREEN = Color.rgb(22, 137, 96);
-    private static final int DARK_GREEN = Color.rgb(13, 76, 67);
-    private static final int RED = Color.rgb(211, 82, 76);
-    private static final int INK = Color.rgb(34, 54, 49);
-    private static final int MUTED = Color.rgb(113, 132, 124);
-    private static final int PAGE = Color.rgb(244, 248, 246);
+    private static final int GREEN = Color.rgb(64, 169, 128);
+    private static final int DARK_GREEN = Color.rgb(63, 132, 108);
+    private static final int RED = Color.rgb(218, 119, 113);
+    private static final int INK = Color.rgb(55, 73, 66);
+    private static final int MUTED = Color.rgb(132, 151, 142);
+    private static final int PAGE = Color.rgb(249, 251, 249);
 
     private SharedPreferences preferences;
     private TextView totalText;
@@ -94,17 +94,8 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setOrientation(LinearLayout.HORIZONTAL);
 
-        TextView logo = new TextView(this);
-        logo.setText("♥");
-        logo.setTextColor(Color.WHITE);
-        logo.setTextSize(25);
-        logo.setGravity(Gravity.CENTER);
-        logo.setBackground(roundRect(DARK_GREEN, 18));
-        header.addView(logo, new LinearLayout.LayoutParams(dp(52), dp(52)));
-
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(dp(12), 0, 0, 0);
         TextView title = text("צדקה", 25, INK, true);
         TextView subtitle = text("מעקב התרומות שלך", 13, MUTED, false);
         titles.addView(title);
@@ -122,7 +113,7 @@ public class MainActivity extends Activity {
         historyButton.setMinHeight(0);
         historyButton.setMinimumHeight(0);
         historyButton.setPadding(dp(8), dp(3), dp(8), dp(3));
-        historyButton.setBackground(roundRect(Color.rgb(225, 241, 234), 24));
+        historyButton.setBackground(roundRect(Color.rgb(232, 246, 238), 24));
         historyButton.setStateListAnimator(null);
         historyButton.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, HistoryActivity.class)));
@@ -136,11 +127,11 @@ public class MainActivity extends Activity {
         totalCard.setGravity(Gravity.CENTER);
         totalCard.setPadding(dp(22), dp(23), dp(22), dp(23));
         totalCard.setBackground(gradient(new int[]{
-                Color.rgb(14, 91, 78), Color.rgb(24, 139, 99)}, 26));
+                Color.rgb(91, 177, 143), Color.rgb(143, 207, 171)}, 26));
         totalCard.setElevation(dp(5));
 
         TextView totalCaption = text("סך הצדקה שנתת עד היום", 15,
-                Color.rgb(218, 241, 230), false);
+                Color.rgb(239, 250, 244), false);
         totalCaption.setGravity(Gravity.CENTER);
         totalCard.addView(totalCaption);
 

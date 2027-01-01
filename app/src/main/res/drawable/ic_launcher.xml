@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="22dp" />
+            <gradient
+                android:angle="135"
+                android:startColor="#65C99A"
+                android:centerColor="#36AE7D"
+                android:endColor="#18845F"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item android:insetLeft="25dp" android:insetTop="23dp"
+          android:insetRight="25dp" android:insetBottom="23dp">
+        <vector
+            android:width="58dp"
+            android:height="62dp"
+            android:viewportWidth="58"
+            android:viewportHeight="62">
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="2.8"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:pathData="M8,20 L50,20 L50,52 Q50,56 46,56 L12,56 Q8,56 8,52 Z" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="2.8"
+                android:strokeLineCap="round"
+                android:pathData="M5,20 L53,20 M20,13 L38,13" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="2.8"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:pathData="M22,32 L36,32 M22,42 L36,42" />
+        </vector>
+    </item>
+</layer-list>

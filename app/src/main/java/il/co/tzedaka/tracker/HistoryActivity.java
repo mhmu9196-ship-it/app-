@@ -38,12 +38,12 @@ import java.util.Date;
 import java.util.Locale;
 
 public class HistoryActivity extends Activity {
-    private static final int GREEN = Color.rgb(22, 137, 96);
-    private static final int DARK_GREEN = Color.rgb(13, 76, 67);
-    private static final int RED = Color.rgb(205, 75, 70);
-    private static final int INK = Color.rgb(34, 54, 49);
-    private static final int MUTED = Color.rgb(113, 132, 124);
-    private static final int PAGE = Color.rgb(244, 248, 246);
+    private static final int GREEN = Color.rgb(64, 169, 128);
+    private static final int DARK_GREEN = Color.rgb(63, 132, 108);
+    private static final int RED = Color.rgb(218, 119, 113);
+    private static final int INK = Color.rgb(55, 73, 66);
+    private static final int MUTED = Color.rgb(132, 151, 142);
+    private static final int PAGE = Color.rgb(249, 251, 249);
 
     private SharedPreferences preferences;
     private LinearLayout listContainer;
@@ -73,7 +73,7 @@ public class HistoryActivity extends Activity {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView title = text("היסטוריית תנועות", 19, INK, true);
+        TextView title = text("היסטוריית תנועות", 20, INK, true);
         header.addView(title, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button back = smallButton("חזרה", DARK_GREEN, Color.rgb(225, 241, 234));
@@ -87,19 +87,19 @@ public class HistoryActivity extends Activity {
         tools.setOrientation(LinearLayout.HORIZONTAL);
         tools.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
-        Button rangeButton = smallButton("מחיקה לפי תאריכים", DARK_GREEN, Color.WHITE);
+        Button rangeButton = smallButton("בחירת טווח תאריכים", DARK_GREEN, Color.rgb(239, 248, 242));
         rangeButton.setOnClickListener(v -> chooseStartDate());
-        tools.addView(rangeButton, new LinearLayout.LayoutParams(0, dp(38), 1));
+        tools.addView(rangeButton, new LinearLayout.LayoutParams(0, dp(44), 1));
 
-        Button clearButton = smallButton("מחיקת כל ההיסטוריה", RED, Color.WHITE);
+        Button clearButton = smallButton("מחיקת כל ההיסטוריה", RED, Color.rgb(255, 245, 244));
         clearButton.setOnClickListener(v -> confirmDeleteAll());
-        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(0, dp(38), 1);
+        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(0, dp(44), 1);
         clearParams.setMargins(dp(6), 0, 0, 0);
         tools.addView(clearButton, clearParams);
         root.addView(tools);
         addGap(root, 5);
 
-        countText = text("", 11, MUTED, false);
+        countText = text("", 12, MUTED, false);
         root.addView(countText);
         addGap(root, 3);
 
@@ -151,7 +151,7 @@ public class HistoryActivity extends Activity {
                     new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             View divider = new View(this);
-            divider.setBackgroundColor(Color.rgb(227, 235, 230));
+            divider.setBackgroundColor(Color.rgb(232, 239, 234));
             listContainer.addView(divider, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
         }
@@ -168,19 +168,19 @@ public class HistoryActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        row.setPadding(dp(4), dp(5), dp(4), dp(5));
+        row.setPadding(dp(5), dp(7), dp(5), dp(7));
 
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
         info.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView date = text(formatHebrewDateTime(timestamp), 11, MUTED, false);
+        TextView date = text(formatHebrewDateTime(timestamp), 12, MUTED, false);
         date.setSingleLine(true);
         date.setEllipsize(TextUtils.TruncateAt.END);
         info.addView(date);
 
         String noteText = note.trim().isEmpty() ? "ללא הערה" : note.trim();
-        TextView noteView = text(noteText, 11, note.trim().isEmpty()
+        TextView noteView = text(noteText, 12, note.trim().isEmpty()
                 ? Color.rgb(160, 170, 165) : INK, false);
         noteView.setSingleLine(true);
         noteView.setEllipsize(TextUtils.TruncateAt.END);
@@ -192,25 +192,25 @@ public class HistoryActivity extends Activity {
         LinearLayout amountColumn = new LinearLayout(this);
         amountColumn.setOrientation(LinearLayout.VERTICAL);
         amountColumn.setGravity(Gravity.CENTER);
-        TextView amountView = text(formatSignedMoney(amount), 12,
+        TextView amountView = text(formatSignedMoney(amount), 13,
                 amount >= 0 ? GREEN : RED, true);
         amountView.setGravity(Gravity.CENTER);
         amountColumn.addView(amountView);
-        TextView kindView = text(kindLabel(kind), 9, MUTED, false);
+        TextView kindView = text(kindLabel(kind), 10, MUTED, false);
         kindView.setGravity(Gravity.CENTER);
         amountColumn.addView(kindView);
-        row.addView(amountColumn, new LinearLayout.LayoutParams(dp(73),
+        row.addView(amountColumn, new LinearLayout.LayoutParams(dp(78),
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button noteButton = iconButton("✎", DARK_GREEN);
         noteButton.setContentDescription("הוספת הערה או עריכת הערה");
         noteButton.setOnClickListener(v -> editNote(id, note));
-        row.addView(noteButton, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        row.addView(noteButton, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         Button deleteButton = iconButton("×", RED);
         deleteButton.setContentDescription("הסרת התנועה מההיסטוריה");
         deleteButton.setOnClickListener(v -> confirmDeleteOne(id));
-        LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(32), dp(34));
+        LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(dp(38), dp(40));
         deleteParams.setMargins(dp(2), 0, 0, 0);
         row.addView(deleteButton, deleteParams);
         return row;
@@ -229,7 +229,7 @@ public class HistoryActivity extends Activity {
         field.setMaxLines(4);
         field.setGravity(Gravity.TOP | Gravity.RIGHT);
         field.setPadding(dp(10), dp(8), dp(10), dp(8));
-        field.setBackground(roundStroke(Color.WHITE, Color.rgb(218, 230, 224), 12));
+        field.setBackground(roundStroke(Color.WHITE, Color.rgb(224, 236, 228), 12));
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -424,14 +424,14 @@ public class HistoryActivity extends Activity {
     private Button smallButton(String label, int textColor, int backgroundColor) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextSize(11);
+        button.setTextSize(12);
         button.setTextColor(textColor);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setAllCaps(false);
         button.setGravity(Gravity.CENTER);
         button.setMinHeight(0);
         button.setMinimumHeight(0);
-        button.setPadding(dp(7), 0, dp(7), 0);
+        button.setPadding(dp(9), 0, dp(9), 0);
         button.setBackground(roundStroke(backgroundColor,
                 Color.rgb(218, 230, 224), 11));
         button.setStateListAnimator(null);
@@ -441,7 +441,7 @@ public class HistoryActivity extends Activity {
     private Button iconButton(String label, int color) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextSize(18);
+        button.setTextSize(20);
         button.setTextColor(color);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setAllCaps(false);
@@ -452,7 +452,7 @@ public class HistoryActivity extends Activity {
         button.setMinimumWidth(0);
         button.setPadding(0, 0, 0, 0);
         button.setBackground(roundStroke(Color.WHITE,
-                Color.rgb(222, 232, 226), 10));
+                Color.rgb(224, 236, 228), 10));
         button.setStateListAnimator(null);
         return button;
     }
