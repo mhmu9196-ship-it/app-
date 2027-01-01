@@ -17,3 +17,8 @@ gradle assembleDebug
 ```
 
 קובץ ה-APK יופיע ב-`app/build/outputs/apk/debug/app-debug.apk`.
+
+
+## Continuous integration
+
+כל push לענף `main` מפעיל בנייה אוטומטית של APK Debug. קובץ ההתקנה נשמר כ-Artifact בשם `tzedaka-debug-apk` למשך 30 יום.
