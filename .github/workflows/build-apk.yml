@@ -26,6 +26,14 @@ jobs:
         with:
           gradle-version: 8.10.2
 
+      # Reuse one private Actions cache for the debug key so future APKs can
+      # update this installation without asking the user to uninstall again.
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: tzedaka-debug-signing-key-v1
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 

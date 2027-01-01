@@ -14,6 +14,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.widget.Button;
@@ -29,6 +30,10 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int GREEN = Color.rgb(22, 137, 96);
@@ -108,12 +113,21 @@ public class MainActivity extends Activity {
         header.addView(titles, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView monthBadge = text("מצטבר", 12, DARK_GREEN, true);
-        monthBadge.setGravity(Gravity.CENTER);
-        monthBadge.setPadding(dp(13), dp(8), dp(13), dp(8));
-        monthBadge.setBackground(roundRect(Color.rgb(225, 241, 234), 30));
-        header.addView(monthBadge, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Button historyButton = new Button(this);
+        historyButton.setText("◷  היסטוריה");
+        historyButton.setTextSize(11);
+        historyButton.setTextColor(DARK_GREEN);
+        historyButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        historyButton.setAllCaps(false);
+        historyButton.setMinHeight(0);
+        historyButton.setMinimumHeight(0);
+        historyButton.setPadding(dp(8), dp(3), dp(8), dp(3));
+        historyButton.setBackground(roundRect(Color.rgb(225, 241, 234), 24));
+        historyButton.setStateListAnimator(null);
+        historyButton.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, HistoryActivity.class)));
+        header.addView(historyButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)));
         page.addView(header);
         addGap(page, 25);
 
@@ -238,7 +252,8 @@ public class MainActivity extends Activity {
             feedbackText.setTextColor(RED);
             return;
         }
-        saveTotal();
+        appendTransaction(adding ? amount : -amount,
+                adding ? "add" : "subtract", "");
         refreshTotal();
         feedbackText.setText((adding ? "נוספו " : "הופחתו ") + formatMoney(amount)
                 + (adding ? " לסכום המצטבר." : " מהסכום המצטבר."));
@@ -261,8 +276,14 @@ public class MainActivity extends Activity {
                         Toast.makeText(this, "נא להזין סכום תקין", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    long previousTotal = totalAgorot;
                     totalAgorot = entered;
-                    saveTotal();
+                    long difference = totalAgorot - previousTotal;
+                    if (difference != 0) {
+                        appendTransaction(difference, "manual", "");
+                    } else {
+                        saveTotal();
+                    }
                     refreshTotal();
                     feedbackText.setText("הסכום עודכן בהצלחה.");
                     feedbackText.setTextColor(GREEN);
@@ -277,8 +298,13 @@ public class MainActivity extends Activity {
                 .setMessage("כל הסכום המצטבר יימחק ויחזור ל־0 ₪.")
                 .setNegativeButton("ביטול", null)
                 .setPositiveButton("כן, לאפס", (dialog, which) -> {
+                    long previousTotal = totalAgorot;
                     totalAgorot = 0L;
-                    saveTotal();
+                    if (previousTotal > 0) {
+                        appendTransaction(-previousTotal, "reset", "איפוס ידני");
+                    } else {
+                        saveTotal();
+                    }
                     refreshTotal();
                     feedbackText.setText("הסכום אופס בהצלחה.");
                     feedbackText.setTextColor(MUTED);
@@ -291,6 +317,38 @@ public class MainActivity extends Activity {
 
     private void saveTotal() {
         preferences.edit().putLong("total_all", totalAgorot).apply();
+    }
+
+    private void appendTransaction(long amountAgorot, String kind, String note) {
+        JSONArray updated = new JSONArray();
+        JSONArray oldHistory = readHistory();
+        for (int i = 0; i < oldHistory.length(); i++) {
+            JSONObject item = oldHistory.optJSONObject(i);
+            if (item != null) updated.put(item);
+        }
+        JSONObject item = new JSONObject();
+        try {
+            item.put("id", UUID.randomUUID().toString());
+            item.put("timestamp", System.currentTimeMillis());
+            item.put("amount_agorot", amountAgorot);
+            item.put("kind", kind);
+            item.put("note", note == null ? "" : note);
+            updated.put(item);
+        } catch (JSONException ignored) {
+            // Keep the total safe even if a history record cannot be serialized.
+        }
+        preferences.edit()
+                .putLong("total_all", totalAgorot)
+                .putString("history", updated.toString())
+                .apply();
+    }
+
+    private JSONArray readHistory() {
+        try {
+            return new JSONArray(preferences.getString("history", "[]"));
+        } catch (JSONException | ClassCastException ignored) {
+            return new JSONArray();
+        }
     }
 
     /**
