@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -26,9 +27,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final int GREEN = Color.rgb(22, 137, 96);
@@ -40,10 +40,8 @@ public class MainActivity extends Activity {
 
     private SharedPreferences preferences;
     private TextView totalText;
-    private TextView monthText;
     private TextView feedbackText;
     private EditText amountInput;
-    private String monthKey;
     private long totalAgorot;
 
     @Override
@@ -55,12 +53,24 @@ public class MainActivity extends Activity {
         window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
                 View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        window.setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE |
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         preferences = getSharedPreferences("tzedaka_data", MODE_PRIVATE);
-        monthKey = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-        totalAgorot = preferences.getLong("total_" + monthKey, 0L);
+        totalAgorot = loadOrMigrateTotal();
         buildScreen();
         refreshTotal();
+
+        // Focus the amount field and open the numeric keyboard immediately on launch.
+        amountInput.post(() -> {
+            amountInput.requestFocus();
+            InputMethodManager manager =
+                    (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (manager != null) {
+                manager.showSoftInput(amountInput, InputMethodManager.SHOW_IMPLICIT);
+            }
+        });
     }
 
     private void buildScreen() {
@@ -98,7 +108,7 @@ public class MainActivity extends Activity {
         header.addView(titles, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView monthBadge = text("חודשי", 12, DARK_GREEN, true);
+        TextView monthBadge = text("מצטבר", 12, DARK_GREEN, true);
         monthBadge.setGravity(Gravity.CENTER);
         monthBadge.setPadding(dp(13), dp(8), dp(13), dp(8));
         monthBadge.setBackground(roundRect(Color.rgb(225, 241, 234), 30));
@@ -115,7 +125,7 @@ public class MainActivity extends Activity {
                 Color.rgb(14, 91, 78), Color.rgb(24, 139, 99)}, 26));
         totalCard.setElevation(dp(5));
 
-        TextView totalCaption = text("סך הצדקה שנתת החודש", 15,
+        TextView totalCaption = text("סך הצדקה שנתת עד היום", 15,
                 Color.rgb(218, 241, 230), false);
         totalCaption.setGravity(Gravity.CENTER);
         totalCard.addView(totalCaption);
@@ -125,9 +135,6 @@ public class MainActivity extends Activity {
         totalText.setPadding(0, dp(8), 0, dp(3));
         totalCard.addView(totalText);
 
-        monthText = text("", 13, Color.rgb(218, 241, 230), false);
-        monthText.setGravity(Gravity.CENTER);
-        totalCard.addView(monthText);
         page.addView(totalCard, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         addGap(page, 27);
@@ -197,7 +204,7 @@ public class MainActivity extends Activity {
         page.addView(tools);
 
         addGap(page, 26);
-        TextView footer = text("הנתונים נשמרים במכשיר שלך ומתאפסים אוטומטית בתחילת כל חודש.", 
+        TextView footer = text("הסכום נשמר במכשיר וממשיך להצטבר עד שתשנה או תאפס אותו ידנית.",
                 12, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         footer.setLineSpacing(dp(3), 1f);
@@ -234,7 +241,7 @@ public class MainActivity extends Activity {
         saveTotal();
         refreshTotal();
         feedbackText.setText((adding ? "נוספו " : "הופחתו ") + formatMoney(amount)
-                + (adding ? " לסכום החודשי." : " מהסכום החודשי."));
+                + (adding ? " לסכום המצטבר." : " מהסכום המצטבר."));
         feedbackText.setTextColor(adding ? GREEN : MUTED);
         amountInput.setText("");
         hideKeyboard();
@@ -267,7 +274,7 @@ public class MainActivity extends Activity {
     private void confirmReset() {
         new AlertDialog.Builder(this)
                 .setTitle("לאפס את הסכום?")
-                .setMessage("הסכום של החודש הנוכחי יימחק ויחזור ל־0 ₪.")
+                .setMessage("כל הסכום המצטבר יימחק ויחזור ל־0 ₪.")
                 .setNegativeButton("ביטול", null)
                 .setPositiveButton("כן, לאפס", (dialog, which) -> {
                     totalAgorot = 0L;
@@ -280,13 +287,43 @@ public class MainActivity extends Activity {
 
     private void refreshTotal() {
         totalText.setText(formatMoney(totalAgorot));
-        String month = new SimpleDateFormat("MMMM yyyy", new Locale("he", "IL"))
-                .format(new Date());
-        monthText.setText(month);
     }
 
     private void saveTotal() {
-        preferences.edit().putLong("total_" + monthKey, totalAgorot).apply();
+        preferences.edit().putLong("total_all", totalAgorot).apply();
+    }
+
+    /**
+     * Upgrades totals saved by the previous month-based version.
+     * All previous monthly totals are combined once into one cumulative balance.
+     */
+    private long loadOrMigrateTotal() {
+        if (preferences.getBoolean("cumulative_migration_done", false)) {
+            return preferences.getLong("total_all", 0L);
+        }
+
+        long combined = preferences.getLong("total_all", 0L);
+        for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (key.startsWith("total_") && !"total_all".equals(key)
+                    && value instanceof Long) {
+                long oldMonthlyTotal = (Long) value;
+                if (oldMonthlyTotal > 0) {
+                    try {
+                        combined = Math.addExact(combined, oldMonthlyTotal);
+                    } catch (ArithmeticException overflow) {
+                        combined = Long.MAX_VALUE;
+                    }
+                }
+            }
+        }
+
+        preferences.edit()
+                .putLong("total_all", combined)
+                .putBoolean("cumulative_migration_done", true)
+                .apply();
+        return combined;
     }
 
     private Long parseAgorot(String raw, boolean allowZero) {
